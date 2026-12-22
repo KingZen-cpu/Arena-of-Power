@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@keyframes idleBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.fighter-bob {
+  animation: idleBob 2.6s ease-in-out infinite;
+}
