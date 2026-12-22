@@ -2,8 +2,7 @@ export function pickAiMove(fighter, opponent) {
   const ready = fighter.moves.filter((m) => m.currentCd === 0);
   if (ready.length === 0) return fighter.moves[0];
 
-  const hpPct = fighter.hp / fighter.maxHp;
-  if (hpPct < 0.45) {
+  if (fighter.hp / fighter.maxHp < 0.45) {
     const healMove = ready.find((m) => m.heal);
     if (healMove) return healMove;
   }
@@ -13,7 +12,7 @@ export function pickAiMove(fighter, opponent) {
 
   const weighted = ready.map((m) => {
     let score = (m.power || 0.7) * 10;
-    if (m.buff && fighter.atkMult < 1.2) score += 9;
+    if (m.buff && fighter.atkMult < 1.25) score += 9;
     if (m.ignoreGuard) score += 4;
     if (m.copyTag || m.stealTag) score += 5;
     return { m, score: score + Math.random() * 4 };
