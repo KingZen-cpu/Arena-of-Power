@@ -1,76 +1,102 @@
-import { TAGS } from '../data/champions.js';
-
-export function getTghMitigation(tgh, pierce = 0) {
-  const safeTgh = Math.max(0, Number(tgh) || 0);
-  const effectiveTgh = safeTgh * (1 - Math.min(0.85, Math.max(0, pierce)));
-  return 100 / (100 + effectiveTgh);
-}
-
-export function getInitiativeOrder(champA, champB) {
-  const tghA = Number(champA?.tgh ?? 50);
-  const tghB = Number(champB?.tgh ?? 50);
-  if (tghA !== tghB) return tghA < tghB ? [0, 1] : [1, 0];
-  return [0, 1];
-}
+import { TAG_RULES } from '../data/champions.js';
 
 export function createFighter(champ, side) {
   return {
-    ...champ,
     side,
-    hp: champ.maxHp,
-    en: 30,
-    maxEn: 100,
-    tghMult: 1,
+    id: champ.id,
+    name: champ.name,
+    title: champ.title,
+    universe: champ.universe,
+    cls: champ.cls,
+    form: champ.form || 'base',
+    maxHp: champ.hp,
+    hp: champ.hp,
+    atk: champ.atk,
+    spd: champ.spd,
+    tgh: champ.tgh,
     atkMult: 1,
-    stun: 0,
-    blind: 0,
-    dot: 0,
-    guard: null,
-    dodgeTurn: false,
-    critNext: false,
-    fearStacks: 0,
-    revived: false,
-    dodgeChance: 0,
-    mimicCd: 0,
-    mimicForm: null,
-    sealedTags: []
+    spdMult: 1,
+    tghMult: 1,
+    limits: champ.limits || [],
+    lore: champ.lore || '',
+    moves: champ.moves.map((m) => ({ ...m, currentCd: 0 })),
   };
 }
 
-export function isSkillSealed(fighter, skill) {
-  if (!fighter?.sealedTags?.length || !skill?.tag) return false;
-  return fighter.sealedTags.includes(skill.tag);
+export function calcMitigation(effectiveTgh) {
+  return 100 / (100 + Math.max(0, effectiveTgh));
 }
 
-export function calculateDamage(attacker, defender, skill, opts = {}) {
-  const { isTournament = false, crit = false, echoMult = 1 } = opts;
-  const effId = attacker?.mimicForm ? attacker.mimicForm.id : attacker?.id;
+export function getTurnOrder(a, b) {
+  const spdA = a.spd * a.spdMult + a.tgh * 0.15;
+  const spdB = b.spd * b.spdMult + b.tgh * 0.15;
+  if (spdA >= spdB) return [a, b];
+  return [b, a];
+}
 
-  let atk = (attacker?.atk || 100) * (attacker?.atkMult || 1);
-  if (effId === 'zaric' && (defender?.fearStacks || 0) > 0) {
-    atk *= 1 + defender.fearStacks * 0.2;
+export function tickCooldowns(fighter) {
+  fighter.moves.forEach((m) => {
+    if (m.currentCd > 0) m.currentCd -= 1;
+  });
+}
+
+export function executeMove(attacker, defender, move) {
+  const logs = [];
+  if (move.cd > 0) move.currentCd = move.cd + 1;
+
+  // Apply self buffs / heals
+  if (move.buff) {
+    if (move.buff.atk) attacker.atkMult = Math.min(2.2, +(attacker.atkMult * move.buff.atk).toFixed(2));
+    if (move.buff.spd) attacker.spdMult = Math.min(2.2, +(attacker.spdMult * move.buff.spd).toFixed(2));
+    if (move.buff.tgh) attacker.tghMult = Math.min(2.2, +(attacker.tghMult * move.buff.tgh).toFixed(2));
+    logs.push(`${attacker.name} powers up with ${move.name}!`);
   }
-  if (attacker?.blind > 0) {
-    atk *= 0.82;
+  if (move.heal) {
+    const healed = Math.min(attacker.maxHp - attacker.hp, move.heal);
+    attacker.hp += healed;
+    logs.push(`${attacker.name} recovers ${healed} HP via ${move.name}.`);
   }
 
-  let power = skill?.pwr || 1.0;
-  if (skill?.copyUlt) power = 2.95;
-
-  const cap = isTournament ? 0.45 : 0.65;
-  const pierce = Math.min(cap, skill?.pierce || 0);
-  const tgh = (defender?.tgh || 35) * (defender?.tghMult || 1);
-  const mitigation = getTghMitigation(tgh, pierce);
-
-  let raw = atk * power * mitigation * echoMult;
-  if (crit) raw *= 1.45;
-  if (defender?.guard && !skill?.ignoreShield) {
-    raw *= 1 - (defender.guard.block || 0.5);
+  // Apply debuffs
+  if (move.debuff) {
+    if (move.debuff.atk) defender.atkMult = Math.max(0.5, +(defender.atkMult * move.debuff.atk).toFixed(2));
+    if (move.debuff.spd) defender.spdMult = Math.max(0.5, +(defender.spdMult * move.debuff.spd).toFixed(2));
+    logs.push(`${defender.name}'s stats are suppressed by ${move.name}!`);
   }
 
-  return {
-    damage: Math.max(12, Math.round(raw)),
-    mitigation,
-    tag: skill?.tag || TAGS.UNTAGGED
-  };
+  // Copy / Steal Tag Enforcement
+  if (move.copyTag || move.stealTag) {
+    const targetPool = defender.moves.filter((m) => {
+      const rule = TAG_RULES[m.tag] || TAG_RULES.untagged;
+      if (move.stealTag) return rule.stealable || attacker.form === 'ascended';
+      return rule.copyable || (attacker.id === 'kylan' && attacker.atkMult >= 1.25);
+    });
+    if (targetPool.length > 0) {
+      const picked = targetPool[Math.floor(Math.random() * targetPool.length)];
+      const tagLabel = (TAG_RULES[picked.tag] || TAG_RULES.untagged).label;
+      logs.push(`${attacker.name} ${move.stealTag ? 'steals' : 'copies'} ${picked.name} ${tagLabel}!`);
+    } else {
+      logs.push(`${move.name} blocked — target's remaining skills are UNTAGGED!`);
+    }
+  }
+
+  // Damage
+  if (move.power > 0) {
+    const effectiveAtk = attacker.atk * attacker.atkMult;
+    const effectiveTgh = move.ignoreGuard ? defender.tgh * 0.35 : defender.tgh * defender.tghMult;
+    const mit = calcMitigation(effectiveTgh);
+    const hits = move.hits || 1;
+    let total = 0;
+    for (let i = 0; i < hits; i += 1) {
+      const variance = 0.92 + Math.random() * 0.16;
+      const dmg = Math.max(12, Math.round(effectiveAtk * move.power * mit * variance));
+      total += dmg;
+    }
+    defender.hp = Math.max(0, defender.hp - total);
+    logs.push(
+      `${attacker.name} uses ${move.name}${hits > 1 ? ` (${hits} hits)` : ''} → ${total} DMG${move.ignoreGuard ? ' [PIERCE]' : ''}!`
+    );
+  }
+
+  return logs;
 }
