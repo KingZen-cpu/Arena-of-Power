@@ -1,31 +1,23 @@
-export function chooseCpuSkillIndex(cpu, champions) {
-  if (!cpu || !Array.isArray(cpu.skills) || cpu.skills.length === 0) return 0;
+export function pickAiMove(fighter, opponent) {
+  const ready = fighter.moves.filter((m) => m.currentCd === 0);
+  if (ready.length === 0) return fighter.moves[0];
 
-  if (cpu.id === 'outpersoned' && (cpu.mimicCd || 0) === 0 && !cpu.mimicForm && cpu.hp < cpu.maxHp * 0.7) {
-    const mimicIdx = cpu.skills.findIndex((s) => s.type === 'mimic');
-    if (mimicIdx !== -1) return mimicIdx;
+  const hpPct = fighter.hp / fighter.maxHp;
+  if (hpPct < 0.45) {
+    const healMove = ready.find((m) => m.heal);
+    if (healMove) return healMove;
   }
 
-  if (cpu.en >= 100) {
-    const ultIdx = cpu.skills.findIndex((s) => s.ult);
-    if (ultIdx !== -1) return ultIdx;
-  }
+  const finisher = ready.find((m) => m.power >= 1.6 && opponent.hp <= fighter.atk * fighter.atkMult * m.power);
+  if (finisher) return finisher;
 
-  const guardIdx = cpu.skills.findIndex((s) => s.type === 'guard');
-  if (guardIdx !== -1 && cpu.hp < cpu.maxHp * 0.45 && cpu.en >= (cpu.skills[guardIdx].cost || 0) && Math.random() < 0.55) {
-    return guardIdx;
-  }
-
-  const affordable = cpu.skills
-    .map((s, i) => ({ s, i }))
-    .filter(({ s }) => !s.ult && s.type !== 'mimic' && cpu.en >= (s.cost || 0));
-
-  if (!affordable.length) return 0;
-  return affordable[Math.floor(Math.random() * affordable.length)].i;
-}
-
-export function pickMimicChampion(champions) {
-  const pool = (champions || []).filter((c) => c.id !== 'outpersoned');
-  if (!pool.length) return null;
-  return pool[Math.floor(Math.random() * pool.length)];
+  const weighted = ready.map((m) => {
+    let score = (m.power || 0.7) * 10;
+    if (m.buff && fighter.atkMult < 1.2) score += 9;
+    if (m.ignoreGuard) score += 4;
+    if (m.copyTag || m.stealTag) score += 5;
+    return { m, score: score + Math.random() * 4 };
+  });
+  weighted.sort((a, b) => b.score - a.score);
+  return weighted[0].m;
 }
