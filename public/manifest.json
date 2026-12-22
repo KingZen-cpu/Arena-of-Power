@@ -1,0 +1,9 @@
+{
+  "name": "Arena of Power 1v1 Championship",
+  "short_name": "Arena of Power",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#04020a",
+  "theme_color": "#04020a"
+}
