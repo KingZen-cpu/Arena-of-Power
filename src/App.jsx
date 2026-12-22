@@ -1,59 +1,201 @@
-import React, { useMemo, useState } from 'react';
-import { CHAMPIONS } from './data/champions.js';
-import { getInitiativeOrder, getTghMitigation } from './engine/combat.js';
-import ErrorBoundary from './components/ErrorBoundary.jsx';
+* {
+  box-sizing: border-box;
+}
 
-export default function App() {
-  const [p1Idx, setP1Idx] = useState(0);
-  const [p2Idx, setP2Idx] = useState(6);
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background: #04020a;
+  color: #f1f5f9;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  overflow: hidden;
+}
 
-  const p1 = CHAMPIONS[p1Idx];
-  const p2 = CHAMPIONS[p2Idx];
-  const order = useMemo(() => getInitiativeOrder(p1, p2), [p1, p2]);
-  const firstChamp = CHAMPIONS[order[0] === 0 ? p1Idx : p2Idx];
+@keyframes idleBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
 
-  return (
-    <div className="h-dvh w-screen overflow-hidden bg-[#04020a] text-slate-100 p-3 flex flex-col gap-3">
-      <header className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#100b24] border border-amber-400/40">
-        <span className="text-xs sm:text-sm font-black tracking-widest uppercase text-amber-300">
-          Arena of Power • Modular Build
-        </span>
-        <span className="text-[11px] font-bold text-cyan-300">
-          Turn 1: {firstChamp.name} (TGH {firstChamp.tgh})
-        </span>
-      </header>
+.fighter-bob {
+  animation: idleBob 2.6s ease-in-out infinite;
+}
 
-      <ErrorBoundary label="Roster Stage Shield">
-        <main className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto">
-          {[
-            { label: 'Player 1', idx: p1Idx, setIdx: setP1Idx, champ: p1, accent: 'border-cyan-400' },
-            { label: 'Opponent', idx: p2Idx, setIdx: setP2Idx, champ: p2, accent: 'border-pink-400' }
-          ].map((slot) => (
-            <section key={slot.label} className={`rounded-2xl bg-[#110d24] border-2 ${slot.accent} p-3 flex flex-col gap-2`}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase text-slate-300">{slot.label}</span>
-                <select
-                  value={slot.idx}
-                  onChange={(e) => slot.setIdx(Number(e.target.value))}
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold"
-                >
-                  {CHAMPIONS.map((c, i) => (
-                    <option key={c.id} value={i}>{c.name} ({c.tier})</option>
-                  ))}
-                </select>
-              </div>
-              <div className="text-lg font-black" style={{ color: slot.champ.primary }}>{slot.champ.name}</div>
-              <div className="text-xs italic text-amber-200/90">"{slot.champ.voiceline}"</div>
-              <div className="text-[11px] text-slate-300">
-                HP {slot.champ.maxHp} • ATK {slot.champ.atk} • TGH {slot.champ.tgh} ({Math.round(getTghMitigation(slot.champ.tgh) * 100)}% unmitigated)
-              </div>
-              <div className="p-2 rounded-xl bg-black/40 border border-white/10 text-[11px]">
-                <strong className="text-cyan-300">[{slot.champ.passive.tag}] {slot.champ.passive.name}:</strong> {slot.champ.passive.desc}
-              </div>
-            </section>
-          ))}
-        </main>
-      </ErrorBoundary>
-    </div>
-  );
+.aop-shell {
+  height: 100dvh;
+  width: 100vw;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.aop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #100b24;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  flex-shrink: 0;
+}
+
+.aop-title {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fcd34d;
+}
+
+.aop-turn {
+  font-size: 11px;
+  font-weight: 700;
+  color: #67e8f9;
+}
+
+.aop-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.aop-card {
+  border-radius: 16px;
+  background: #110d24;
+  border: 2px solid #334155;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aop-card--p1 {
+  border-color: #22d3ee;
+}
+
+.aop-card--p2 {
+  border-color: #f472b6;
+}
+
+.aop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.aop-slot {
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+
+.aop-select {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 190px;
+}
+
+.aop-name {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.aop-quote {
+  font-size: 12px;
+  font-style: italic;
+  color: #fde68a;
+}
+
+.aop-stats {
+  font-size: 12px;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.aop-passive {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.aop-passive-tag {
+  color: #67e8f9;
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+.aop-shield-wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #090616;
+}
+
+.aop-shield-card {
+  max-width: 360px;
+  width: 100%;
+  border-radius: 16px;
+  border: 2px solid rgba(244, 63, 94, 0.75);
+  background: #140d26;
+  padding: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aop-shield-title {
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #fb7185;
+}
+
+.aop-shield-msg {
+  margin: 0;
+  font-size: 12px;
+  color: #cbd5e1;
+  word-break: break-word;
+}
+
+.aop-btn {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #fbbf24;
+  color: #09090b;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
 }
