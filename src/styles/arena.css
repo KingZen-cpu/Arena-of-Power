@@ -13,15 +13,60 @@ body,
   color: #f1f5f9;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   overflow: hidden;
+  user-select: none;
 }
 
 @keyframes idleBob {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 1; }
+}
+@keyframes nebulaDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(36px, 22px) scale(1.12); }
+}
+@keyframes domePulse {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 0.96; }
+}
+@keyframes spotlightSweepL {
+  0%, 100% { transform: rotate(-20deg); }
+  50% { transform: rotate(22deg); }
+}
+@keyframes spotlightSweepR {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(-20deg); }
+}
+@keyframes eqBar {
+  0% { transform: scaleY(0.32); }
+  100% { transform: scaleY(1); }
+}
+@keyframes camOrbitLeft {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(42px, -28px); }
+}
+@keyframes camOrbitRight {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-44px, -24px); }
+}
+@keyframes camOrbitTop {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(58px, 14px); }
+}
+@keyframes coneSweep {
+  0%, 100% { transform: translateX(-50%) rotate(-18deg); }
+  50% { transform: translateX(-50%) rotate(18deg); }
+}
+@keyframes waveStick {
+  0% { transform: rotate(-28deg); }
+  100% { transform: rotate(28deg); }
+}
+@keyframes dronePing {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
 }
 
 .fighter-bob {
@@ -31,11 +76,12 @@ body,
 .aop-shell {
   height: 100dvh;
   width: 100vw;
-  padding: 12px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   overflow: hidden;
+  position: relative;
 }
 
 .aop-header {
@@ -43,9 +89,10 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-radius: 12px;
-  background: #100b24;
+  background: rgba(14, 11, 28, 0.86);
+  backdrop-filter: blur(8px);
   border: 1px solid rgba(251, 191, 36, 0.4);
   flex-shrink: 0;
 }
@@ -68,28 +115,24 @@ body,
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
   overflow-y: auto;
 }
 
 .aop-card {
   border-radius: 16px;
-  background: #110d24;
+  background: rgba(17, 13, 36, 0.86);
+  backdrop-filter: blur(8px);
   border: 2px solid #334155;
-  padding: 14px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.aop-card--p1 {
-  border-color: #22d3ee;
-}
-
-.aop-card--p2 {
-  border-color: #f472b6;
-}
+.aop-card--p1 { border-color: #22d3ee; }
+.aop-card--p2 { border-color: #f472b6; }
 
 .aop-row {
   display: flex;
@@ -98,26 +141,8 @@ body,
   gap: 8px;
 }
 
-.aop-slot {
-  font-size: 11px;
-  font-weight: 900;
-  text-transform: uppercase;
-  color: #cbd5e1;
-}
-
-.aop-select {
-  background: #0f172a;
-  color: #f8fafc;
-  border: 1px solid #475569;
-  border-radius: 8px;
-  padding: 6px 8px;
-  font-size: 12px;
-  font-weight: 700;
-  max-width: 190px;
-}
-
 .aop-name {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 900;
   line-height: 1.2;
 }
@@ -129,24 +154,9 @@ body,
 }
 
 .aop-stats {
-  font-size: 12px;
+  font-size: 11px;
   color: #e2e8f0;
   font-variant-numeric: tabular-nums;
-}
-
-.aop-passive {
-  padding: 10px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.aop-passive-tag {
-  color: #67e8f9;
-  font-weight: 800;
-  margin-right: 4px;
 }
 
 .aop-shield-wrap {
@@ -156,11 +166,12 @@ body,
   display: grid;
   place-items: center;
   padding: 16px;
-  background: #090616;
+  background: rgba(9, 6, 22, 0.78);
+  backdrop-filter: blur(6px);
 }
 
 .aop-shield-card {
-  max-width: 360px;
+  max-width: 420px;
   width: 100%;
   border-radius: 16px;
   border: 2px solid rgba(244, 63, 94, 0.75);
@@ -180,22 +191,287 @@ body,
   color: #fb7185;
 }
 
-.aop-shield-msg {
-  margin: 0;
-  font-size: 12px;
-  color: #cbd5e1;
-  word-break: break-word;
-}
-
 .aop-btn {
-  padding: 9px 14px;
+  padding: 8px 12px;
   border: 0;
-  border-radius: 12px;
-  background: #fbbf24;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #fcd34d, #f59e0b);
   color: #09090b;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   cursor: pointer;
+}
+
+/* ===== CanonArenaBackground Layers ===== */
+.cab-root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #04020a;
+}
+
+.cab-sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 12%, #28145e 0%, #0e0726 50%, #030208 100%);
+}
+
+.cab-nebula-l {
+  position: absolute;
+  top: -96px;
+  left: -96px;
+  width: 48vw;
+  height: 48vw;
+  border-radius: 9999px;
+  background: rgba(147, 51, 234, 0.2);
+  filter: blur(90px);
+  animation: nebulaDrift 18s ease-in-out infinite alternate;
+}
+
+.cab-nebula-r {
+  position: absolute;
+  top: 10%;
+  right: -80px;
+  width: 44vw;
+  height: 44vw;
+  border-radius: 9999px;
+  background: rgba(6, 182, 212, 0.18);
+  filter: blur(95px);
+  animation: nebulaDrift 22s ease-in-out infinite alternate-reverse;
+}
+
+.cab-planet {
+  position: absolute;
+  top: 11%;
+  right: 12%;
+  width: 72px;
+  height: 72px;
+  opacity: 0.78;
+}
+
+.cab-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cab-spot-l {
+  position: absolute;
+  bottom: -48px;
+  left: 6%;
+  width: 170px;
+  height: 130vh;
+  background: linear-gradient(to top, rgba(34, 211, 238, 0.26), rgba(103, 232, 249, 0.08), transparent);
+  transform-origin: bottom center;
+  filter: blur(12px);
+  animation: spotlightSweepL 6s ease-in-out infinite;
+}
+
+.cab-spot-r {
+  position: absolute;
+  bottom: -48px;
+  right: 6%;
+  width: 170px;
+  height: 130vh;
+  background: linear-gradient(to top, rgba(252, 211, 77, 0.24), rgba(232, 121, 249, 0.08), transparent);
+  transform-origin: bottom center;
+  filter: blur(12px);
+  animation: spotlightSweepR 6.8s ease-in-out infinite;
+}
+
+.cab-dome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 96%;
+  animation: domePulse 4.5s ease-in-out infinite;
+}
+
+.cab-mountains {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26%;
+  width: 100%;
+  height: 130px;
+  opacity: 0.9;
+}
+
+.cab-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28%;
+  background: linear-gradient(to top, #06040e, #1c1528, #342636);
+}
+
+.cab-ring {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  width: 54%;
+  height: 44px;
+  border-radius: 100%;
+  border: 2px solid rgba(103, 232, 249, 0.75);
+  background: rgba(34, 211, 238, 0.16);
+  box-shadow: 0 0 32px rgba(34, 211, 238, 0.55);
+  animation: domePulse 3s ease-in-out infinite;
+}
+
+.cab-jumbo {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  max-width: 480px;
+  height: 54px;
+  border-radius: 12px;
+  background: rgba(7, 5, 20, 0.9);
+  border: 2px solid rgba(34, 211, 238, 0.7);
+  box-shadow: 0 0 28px rgba(34, 211, 238, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  overflow: hidden;
+}
+
+.cab-jumbo-title {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fcd34d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.cab-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+  margin-top: 4px;
+}
+
+.cab-eq-bar {
+  width: 5px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(to top, #22d3ee, #a855f7, #fcd34d);
+  transform-origin: bottom center;
+}
+
+.cab-drone {
+  position: absolute;
+}
+.cab-drone-l { top: 22%; left: 9%; animation: camOrbitLeft 7.5s ease-in-out infinite; }
+.cab-drone-r { top: 24%; right: 10%; animation: camOrbitRight 8.6s ease-in-out infinite; }
+.cab-drone-t { top: 16%; left: 34%; animation: camOrbitTop 9.4s ease-in-out infinite; }
+
+.cab-drone-body {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #0f172a;
+  border: 2px solid #22d3ee;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cab-drone-body--amber {
+  border-color: #f5c542;
+  box-shadow: 0 0 14px rgba(245, 197, 66, 0.7);
+}
+
+.cab-drone-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #f43f5e;
+  animation: dronePing 1.4s ease-out infinite;
+}
+
+.cab-cone {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-top: 48px solid rgba(103, 232, 249, 0.25);
+  transform-origin: top center;
+  animation: coneSweep 3.2s ease-in-out infinite;
+}
+
+.cab-cone--amber {
+  border-top-color: rgba(252, 211, 77, 0.24);
+  animation-direction: reverse;
+}
+
+.cab-crowd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 19%;
+  background: linear-gradient(to top, #04020a, rgba(16, 10, 36, 0.92), transparent);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+.cab-crowd-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  padding: 0 6px;
+}
+
+.cab-fan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cab-stick {
+  position: absolute;
+  top: -14px;
+  width: 4px;
+  height: 14px;
+  border-radius: 9999px;
+  transform-origin: bottom center;
+}
+
+.cab-head {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #1f163f;
+}
+
+.cab-torso {
+  width: 12px;
+  height: 14px;
+  border-radius: 4px 4px 0 0;
+  background: #100a24;
 }
